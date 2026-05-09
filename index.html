@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Money Map</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Money Map navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div>
+            <p>Money Map</p>
+            <small>May 2026</small>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Sections">
+          <a href="#overview" class="active">Overview</a>
+          <a href="#weekly-log">Weekly Log</a>
+          <a href="#subscriptions">Subscriptions</a>
+          <a href="#bills">Bills</a>
+          <a href="#savings">Savings</a>
+        </nav>
+
+        <div class="check-in">
+          <p>Next money check-in</p>
+          <strong>Sunday, May 10</strong>
+          <button class="secondary-button" type="button" id="completeCheckin">Mark done</button>
+        </div>
+      </aside>
+
+      <main>
+        <section class="topbar" id="overview">
+          <div>
+            <p class="eyebrow">This month</p>
+            <h1>Everything due, spent, and saved in one place.</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button" aria-label="Previous month">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <button class="primary-button" type="button" id="reviewWeek">Review week</button>
+            <button class="icon-button" type="button" aria-label="Next month">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
+          </div>
+        </section>
+
+        <section class="summary-grid" aria-label="Monthly summary">
+          <article class="metric-card spend-card">
+            <div class="metric-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z" /><path d="M8 11h.01M16 13h.01" /><path d="M12 15a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z" /></svg>
+            </div>
+            <p>Weekly spending</p>
+            <strong id="weeklySpend">$326</strong>
+            <span id="weeklyRemaining">$74 left before Sunday</span>
+          </article>
+
+          <article class="metric-card subscription-card">
+            <div class="metric-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 3v4M17 3v4M4 9h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /></svg>
+            </div>
+            <p>Subscriptions left</p>
+            <strong>$83</strong>
+            <span>4 charges before month end</span>
+          </article>
+
+          <article class="metric-card bill-card">
+            <div class="metric-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m9 11 2 2 4-5" /><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" /></svg>
+            </div>
+            <p>Manual bills</p>
+            <strong id="billCount">2 of 3</strong>
+            <span id="billStatus">Phone plan still due</span>
+          </article>
+
+          <article class="metric-card savings-card">
+            <div class="metric-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M6 7h12a4 4 0 0 1 0 8H8a4 4 0 0 0 0 8h8" /><path d="M12 3v18" /></svg>
+            </div>
+            <p>Laptop fund</p>
+            <strong id="savedAmount">$780</strong>
+            <span id="savedPercent">65% of $1,200</span>
+          </article>
+        </section>
+
+        <section class="workspace">
+          <div class="main-column">
+            <article class="panel weekly-panel" id="weekly-log">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Weekly log</p>
+                  <h2>Log once, understand the week.</h2>
+                </div>
+                <div class="segmented" role="group" aria-label="Logging rhythm">
+                  <button type="button" class="active">Weekly</button>
+                  <button type="button">Daily</button>
+                </div>
+              </div>
+
+              <div class="spend-visual" aria-label="Weekly spending visual">
+                <div class="donut" id="spendDonut">
+                  <span id="donutLabel">$326</span>
+                </div>
+                <div class="spend-bars">
+                  <div>
+                    <span>Groceries</span>
+                    <div class="bar"><i style="width: 78%"></i></div>
+                    <strong>$126</strong>
+                  </div>
+                  <div>
+                    <span>Food out</span>
+                    <div class="bar coral"><i style="width: 61%"></i></div>
+                    <strong>$92</strong>
+                  </div>
+                  <div>
+                    <span>Transport</span>
+                    <div class="bar gold"><i style="width: 38%"></i></div>
+                    <strong>$58</strong>
+                  </div>
+                  <div>
+                    <span>Other</span>
+                    <div class="bar plum"><i style="width: 28%"></i></div>
+                    <strong>$50</strong>
+                  </div>
+                </div>
+              </div>
+
+              <form class="quick-entry" id="expenseForm">
+                <label>
+                  Amount
+                  <input type="number" min="1" step="1" id="expenseAmount" value="24" />
+                </label>
+                <label>
+                  Category
+                  <select id="expenseCategory">
+                    <option>Groceries</option>
+                    <option>Food out</option>
+                    <option>Transport</option>
+                    <option>Other</option>
+                  </select>
+                </label>
+                <button class="primary-button" type="submit">Add expense</button>
+              </form>
+            </article>
+
+            <article class="panel" id="subscriptions">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Recurring charges</p>
+                  <h2>Subscriptions by charge date.</h2>
+                </div>
+                <button class="secondary-button" type="button" id="showUpcoming">Show next</button>
+              </div>
+
+              <div class="timeline" aria-label="Subscription charge timeline">
+                <div class="timeline-item paid">
+                  <time>May 3</time>
+                  <span>Netflix</span>
+                  <strong>$15.49</strong>
+                </div>
+                <div class="timeline-item paid">
+                  <time>May 8</time>
+                  <span>Spotify</span>
+                  <strong>$10.99</strong>
+                </div>
+                <div class="timeline-item upcoming">
+                  <time>May 14</time>
+                  <span>Amazon Prime</span>
+                  <strong>$14.99</strong>
+                </div>
+                <div class="timeline-item upcoming">
+                  <time>May 19</time>
+                  <span>Apple Music</span>
+                  <strong>$10.99</strong>
+                </div>
+                <div class="timeline-item upcoming">
+                  <time>May 24</time>
+                  <span>Cloud storage</span>
+                  <strong>$9.99</strong>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="side-column">
+            <article class="panel" id="bills">
+              <div class="panel-header compact">
+                <div>
+                  <p class="eyebrow">Manual payments</p>
+                  <h2>Bill checklist</h2>
+                </div>
+              </div>
+
+              <div class="bill-list">
+                <label class="bill-row paid">
+                  <input type="checkbox" checked data-bill />
+                  <span>
+                    <strong>Car insurance</strong>
+                    <small>Due May 5</small>
+                  </span>
+                  <em>$148</em>
+                </label>
+                <label class="bill-row">
+                  <input type="checkbox" data-bill />
+                  <span>
+                    <strong>Phone plan</strong>
+                    <small>Due May 15</small>
+                  </span>
+                  <em>$62</em>
+                </label>
+                <label class="bill-row paid">
+                  <input type="checkbox" checked data-bill />
+                  <span>
+                    <strong>Water utility</strong>
+                    <small>Due May 21</small>
+                  </span>
+                  <em>$44</em>
+                </label>
+              </div>
+            </article>
+
+            <article class="panel savings-panel" id="savings">
+              <div class="panel-header compact">
+                <div>
+                  <p class="eyebrow">Protected goal</p>
+                  <h2>New laptop</h2>
+                </div>
+                <strong class="goal-number">$1,200</strong>
+              </div>
+
+              <div class="laptop-visual" aria-hidden="true">
+                <div class="screen">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <div class="base"></div>
+              </div>
+
+              <div class="progress-block">
+                <div class="progress-track">
+                  <i id="savingsProgress" style="width: 65%"></i>
+                </div>
+                <div class="progress-labels">
+                  <span id="savedLabel">$780 saved</span>
+                  <span>$420 left</span>
+                </div>
+              </div>
+
+              <label class="range-control">
+                Set aside this month
+                <input type="range" min="0" max="1200" value="780" step="20" id="savingsRange" />
+              </label>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">Weekly check-in marked done.</div>
+    <script src="app.js"></script>
+  </body>
+</html>
