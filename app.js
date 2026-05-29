@@ -8,6 +8,18 @@ const formatMoney = (value) =>
 let weeklySpend = 326;
 const weeklyBudget = 400;
 const savingsGoal = 1200;
+const categorySpend = {
+  Groceries: 126,
+  "Food out": 92,
+  Transport: 58,
+  Other: 50,
+};
+const categoryColors = {
+  Groceries: "var(--teal)",
+  "Food out": "var(--coral)",
+  Transport: "var(--gold)",
+  Other: "var(--plum)",
+};
 
 const weeklySpendEl = document.querySelector("#weeklySpend");
 const weeklyRemaining = document.querySelector("#weeklyRemaining");
@@ -16,6 +28,7 @@ const spendDonut = document.querySelector("#spendDonut");
 const billCount = document.querySelector("#billCount");
 const billStatus = document.querySelector("#billStatus");
 const toast = document.querySelector("#toast");
+const checkinDate = document.querySelector("#checkinDate");
 
 function showToast(message) {
   toast.textContent = message;
@@ -25,6 +38,7 @@ function showToast(message) {
 }
 
 function updateSpending() {
+  weeklySpend = Object.values(categorySpend).reduce((sum, amount) => sum + amount, 0);
   const percent = Math.min((weeklySpend / weeklyBudget) * 100, 100);
   weeklySpendEl.textContent = formatMoney(weeklySpend);
   const remaining = weeklyBudget - weeklySpend;
@@ -33,10 +47,37 @@ function updateSpending() {
       ? `${formatMoney(remaining)} left before Sunday`
       : `${formatMoney(Math.abs(remaining))} over this week`;
   donutLabel.textContent = formatMoney(weeklySpend);
+  updateCategoryBars();
   spendDonut.style.background = `
     radial-gradient(circle at center, var(--panel) 0 55%, transparent 56%),
-    conic-gradient(var(--teal) 0 ${Math.min(percent, 48)}%, var(--coral) ${Math.min(percent, 48)}% ${Math.min(percent, 74)}%, var(--gold) ${Math.min(percent, 74)}% ${percent}%, #e8eeee ${percent}% 100%)
+    conic-gradient(${getDonutStops(percent)}, #e8eeee ${percent}% 100%)
   `;
+}
+
+function getDonutStops(totalPercent) {
+  let start = 0;
+  return Object.entries(categorySpend)
+    .filter(([, amount]) => amount > 0)
+    .map(([category, amount]) => {
+      const share = weeklySpend > 0 ? amount / weeklySpend : 0;
+      const end = start + share * totalPercent;
+      const stop = `${categoryColors[category]} ${start}% ${end}%`;
+      start = end;
+      return stop;
+    })
+    .join(", ");
+}
+
+function updateCategoryBars() {
+  const largestCategorySpend = Math.max(...Object.values(categorySpend), 1);
+
+  document.querySelectorAll("[data-category-row]").forEach((row) => {
+    const category = row.dataset.categoryRow;
+    const amount = categorySpend[category] || 0;
+
+    row.querySelector(".bar i").style.width = `${Math.round((amount / largestCategorySpend) * 100)}%`;
+    row.querySelector("strong").textContent = formatMoney(amount);
+  });
 }
 
 function updateBills() {
@@ -61,9 +102,10 @@ document.querySelector("#expenseForm").addEventListener("submit", (event) => {
     return;
   }
 
-  weeklySpend += amount;
+  categorySpend[category] += amount;
   updateSpending();
   showToast(`${formatMoney(amount)} added to ${category}.`);
+  event.target.reset();
 });
 
 document.querySelectorAll("[data-bill]").forEach((bill) => {
@@ -96,6 +138,7 @@ document.querySelector("#showUpcoming").addEventListener("click", () => {
 });
 
 document.querySelector("#completeCheckin").addEventListener("click", () => {
+  setCheckinDate(addDays(getNextSunday(), 7));
   showToast("Weekly check-in marked done.");
 });
 
@@ -105,3 +148,25 @@ document.querySelector("#reviewWeek").addEventListener("click", () => {
 
 updateSpending();
 updateBills();
+setCheckinDate(getNextSunday());
+
+function getNextSunday(fromDate = new Date()) {
+  const date = new Date(fromDate);
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() + ((7 - date.getDay()) % 7));
+  return date;
+}
+
+function addDays(date, days) {
+  const nextDate = new Date(date);
+  nextDate.setDate(nextDate.getDate() + days);
+  return nextDate;
+}
+
+function setCheckinDate(date) {
+  checkinDate.textContent = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  }).format(date);
+}
